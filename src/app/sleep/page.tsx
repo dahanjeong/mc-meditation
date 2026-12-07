@@ -4,137 +4,114 @@ import { useState } from 'react'
 import { BottomNav } from '@/components/BottomNav/BottomNav'
 import { Timer } from '@/components/Timer/Timer'
 import { useAudioStore } from '@/stores/audio.store'
-
-const sleepStories = [
-  { id: 1, title: '바다 이야기', duration: 1800, image: '🌊' },
-  { id: 2, title: '숲속 산책', duration: 1200, image: '🌲' },
-  { id: 3, title: '별이 빛나는 밤', duration: 1500, image: '⭐' },
-  { id: 4, title: '산속 온천', duration: 900, image: '♨️' },
-  { id: 5, title: '구름 위 휴식', duration: 1200, image: '☁️' },
-]
+import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer'
 
 export default function SleepPage() {
-  const { play, pause, toggle, isPlaying, volume, setVolume, backgroundSound, setBackgroundSound, timeElapsed, duration, setTimeElapsed, setDuration } = useAudioStore()
-  const [selectedStory, setSelectedStory] = useState<typeof sleepStories[0] | null>(null)
-  const [showFadeOut, setShowFadeOut] = useState(true)
-  const [fadeOutTime, setFadeOutTime] = useState(30)
+  const { play, pause, toggle, isPlaying, volume, setVolume, backgroundSound, setBackgroundSound, timeElapsed, duration, setTimeElapsed } = useAudioStore()
+  const [selectedDuration, setSelectedDuration] = useState(1800)
+  const [showBgSound, setShowBgSound] = useState(false)
+  const [isRunning, setIsRunning] = useState(false)
+
+  const durations = [
+    { value: 1800, label: '30분' },
+    { value: 3600, label: '1시간' },
+    { value: 5400, label: '1.5시간' },
+    { value: 7200, label: '2시간' },
+  ]
+
+  const handleStart = () => {
+    play('sleep', selectedDuration)
+    setIsRunning(true)
+  }
+
+  const handlePause = () => {
+    pause()
+    setIsRunning(false)
+  }
+
+  const handleResume = () => {
+    play('sleep', selectedDuration)
+    setIsRunning(true)
+  }
+
+  const progress = duration > 0 ? (timeElapsed / duration) * 100 : 0
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 text-white pb-20">
+    <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 pb-20">
+      <AudioPlayer audioUrl="/audio/sample.mp3" onTimeUpdate={setTimeElapsed} />
+
       <header className="px-4 pt-12 pb-6">
         <div className="max-w-lg mx-auto">
-          <h1 className="text-2xl font-bold">수면 가이드</h1>
-          <p className="text-slate-300 mt-1">편안한 수면을 위한 스토리</p>
+          <h1 className="text-2xl font-bold text-white">수면 가이드</h1>
+          <p className="text-slate-400 mt-1">깊은 수면을 위한 명상</p>
         </div>
       </header>
 
-      <main className="max-w-lg mx-auto px-4 py-8">
-        {/* 수면 모드 타이머 */}
-        {selectedStory && (
-          <div className="bg-slate-800/50 backdrop-blur rounded-3xl p-8 shadow-xl mb-8 text-center">
-            <Timer
-              timeElapsed={timeElapsed}
-              duration={duration}
-              isPlaying={isPlaying}
-              onToggle={toggle}
-              variant="dark"
-            />
+      <main className="max-w-lg mx-auto px-4">
+        <div className="bg-slate-800 rounded-3xl p-8 shadow-sm text-center mb-6">
+          <Timer time={timeElapsed} duration={duration} progress={progress} isPlaying={isPlaying} onToggle={toggle} />
+          <div className="flex items-center justify-center gap-4 mt-6">
+            {!isRunning ? (
+              <button onClick={handleStart} className="px-8 py-3 bg-primary-500 text-white rounded-xl font-medium hover:bg-primary-600">시작</button>
+            ) : isPlaying ? (
+              <button onClick={handlePause} className="px-8 py-3 bg-slate-700 text-slate-300 rounded-xl font-medium hover:bg-slate-600">일시정지</button>
+            ) : (
+              <>
+                <button onClick={handleResume} className="px-6 py-3 bg-primary-500 text-white rounded-xl font-medium hover:bg-primary-600">재개</button>
+                <button onClick={() => { pause(); setTimeElapsed(0); setIsRunning(false) }} className="px-6 py-3 bg-slate-700 text-slate-300 rounded-xl font-medium hover:bg-slate-600">초기화</button>
+              </>
+            )}
           </div>
-        )}
+        </div>
 
-        {/* 스토리 목록 */}
-        {!selectedStory && (
-          <div className="space-y-4">
-            {sleepStories.map((story) => (
-              <button
-                key={story.id}
-                onClick={() => {
-                  setSelectedStory(story)
-                  setDuration(story.duration)
-                }}
-                className="w-full bg-slate-800/50 backdrop-blur rounded-2xl p-5 shadow-sm hover:bg-slate-700/50 transition-colors text-left"
-              >
-                <div className="flex gap-4">
-                  <div className="w-16 h-16 rounded-xl bg-slate-700 flex items-center justify-center text-3xl flex-shrink-0">
-                    {story.image}
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold mb-1">{story.title}</h3>
-                    <p className="text-sm text-slate-400">
-                      {Math.floor(story.duration / 60)}분
-                    </p>
-                  </div>
-                  <svg className="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
+        <div className="bg-slate-800 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 className="font-semibold text-white mb-4">시간 선택</h3>
+          <div className="grid grid-cols-2 gap-3">
+            {durations.map((d) => (
+              <button key={d.value} onClick={() => setSelectedDuration(d.value)} className={`py-3 rounded-xl text-center font-medium transition-colors ${selectedDuration === d.value ? 'bg-primary-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                {d.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-slate-800 rounded-2xl p-6 shadow-sm mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-white">배경음</h3>
+            <button onClick={() => setShowBgSound(!showBgSound)} className="text-primary-400 text-sm font-medium">{showBgSound ? '접기' : '펼치기'}</button>
+          </div>
+          {showBgSound && (
+            <div className="grid grid-cols-4 gap-3">
+              {[{ id: 'rain', name: '비', icon: '🌧️' }, { id: 'waves', name: '파도', icon: '🌊' }, { id: 'forest', name: '숲', icon: '🌲' }, { id: 'white-noise', name: '백색소음', icon: '📻' }].map((sound) => (
+                <button key={sound.id} onClick={() => setBackgroundSound(sound.id as any)} className={`p-3 rounded-xl text-center transition-colors ${backgroundSound === sound.id ? 'bg-primary-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                  <div className="text-xl mb-1">{sound.icon}</div>
+                  <div className="text-xs">{sound.name}</div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-slate-800 rounded-2xl p-6 shadow-sm mb-6">
+          <h3 className="font-semibold text-white mb-4">볼륨</h3>
+          <input type="range" min="0" max="1" step="0.1" value={volume} onChange={(e) => setVolume(parseFloat(e.target.value))} className="w-full" />
+          <div className="flex justify-between text-xs text-slate-400 mt-1"><span>0%</span><span>{Math.round(volume * 100)}%</span><span>100%</span></div>
+        </div>
+
+        <div className="bg-slate-800 rounded-2xl p-6 shadow-sm">
+          <h3 className="font-semibold text-white mb-4">수면 가이드</h3>
+          <div className="space-y-3">
+            {[{ id: 1, title: '바디스캔 명상', desc: '신체 이완', duration: 900 }, { id: 2, title: '호흡 명상', desc: '깊은 호흡', duration: 600 }, { id: 3, title: '수면 스토리', desc: '이야기 듣기', duration: 1800 }].map((item) => (
+              <button key={item.id} className="w-full flex items-center gap-4 p-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-left">
+                <div className="w-12 h-12 rounded-lg bg-primary-500/20 flex items-center justify-center text-xl">🌙</div>
+                <div className="flex-1">
+                  <h4 className="font-medium text-white">{item.title}</h4>
+                  <p className="text-xs text-slate-400">{item.desc} • {Math.floor(item.duration / 60)}분</p>
                 </div>
               </button>
             ))}
           </div>
-        )}
-
-
-        {/* 설정 */}
-        {selectedStory && (
-          <div className="bg-slate-800/50 backdrop-blur rounded-2xl p-6 shadow-sm mb-6">
-            <h3 className="font-semibold mb-4">설정</h3>
-
-            {/* 페이드 아웃 */}
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-slate-300">자동 정지</label>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" className="sr-only peer" checked={showFadeOut} onChange={() => setShowFadeOut(!showFadeOut)} />
-                  <div className="w-11 h-6 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-500"></div>
-                </label>
-              </div>
-              {showFadeOut && (
-                <div className="mt-2">
-                  <label className="text-xs text-slate-400 mb-1 block">정지 시간</label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {[15, 30, 45, 60].map((time) => (
-                      <button
-                        key={time}
-                        onClick={() => setFadeOutTime(time)}
-                        className={`py-2 rounded-lg text-sm font-medium transition-colors ${
-                          fadeOutTime === time
-                            ? 'bg-primary-500 text-white'
-                            : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-                        }`}
-                      >
-                        {time}분
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 볼륨 */}
-            <div>
-              <label className="text-sm text-slate-300 mb-2 block">볼륨</label>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.1"
-                value={volume}
-                onChange={(e) => setVolume(parseFloat(e.target.value))}
-                className="w-full"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* 돌아가기 */}
-        {selectedStory && (
-          <button
-            onClick={() => setSelectedStory(null)}
-            className="w-full py-4 rounded-xl bg-slate-700 text-white font-medium hover:bg-slate-600 transition-colors"
-          >
-            ← 목록으로 돌아가기
-          </button>
-        )}
+        </div>
       </main>
 
       <BottomNav />
