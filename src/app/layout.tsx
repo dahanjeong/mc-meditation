@@ -12,6 +12,7 @@ const pretendard = Pretendard({
 export const metadata: Metadata = {
   title: 'MC Meditation - 마음을챙기는 명상 앱',
   description: '일상의 스트레스를 해소하고 마음의 평화를 찾을 수 있는 모바일 명상 애플리케이션',
+  viewport: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no',
 };
 
 export default function RootLayout({
