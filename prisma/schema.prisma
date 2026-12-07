@@ -1,8 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +8,156 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ============================================
+// 사용자 모델
+// ============================================
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  sessions         Session[]
+  accounts         Account[]
+  favorites        Favorite[]
+  histories        MeditationHistory[]
+
+  @@map("users")
+}
+
+// ============================================
+// 인증 세션 모델 (NextAuth)
+// ============================================
+
+model Account {
+  id                String  @id @default(cuid())
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_secret      String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user    User @relation(fields: [userId], references: [id])
+  userId  String
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id])
+  userId       String
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ============================================
+// 카테고리 모델
+// ============================================
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    // 가이드 명상, 자유 명상, 수면 가이드, 호흡 명상, etc.
+  slug        String    @unique // URL slug
+  description String?
+  icon        String?   // 아이콘 emoji
+  color       String?   // 테마 색상
+  order       Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  audios Audio[]
+
+  @@map("categories")
+}
+
+// ============================================
+// 오디오/명상 콘텐츠 모델
+// ============================================
+
+model Audio {
+  id            String    @id @default(cuid())
+  title         String    // 명상 제목
+  description   String?
+  content       String?   // 가이드 텍스트
+  audioUrl      String?   // 오디오 파일 URL
+  thumbnailUrl  String?
+  duration      Int       // 초 단위
+  category      Category  @relation(fields: [categoryId], references: [id])
+  categoryId    String
+  language      String    @default("ko")
+  voiceType     String?   // AI 음성 타입, 남성/여성/etc.
+  backgroundSound String? // 배경음 타입 (비, 파도, 숲, etc.)
+  playCount     Int       @default(0)
+  isPublished   Boolean   @default(false)
+  isFavorite    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  histories    MeditationHistory[]
+  favorites    Favorite[]
+
+  @@map("audios")
+}
+
+// ============================================
+// 명상 기록 모델
+// ============================================
+
+model MeditationHistory {
+  id            String   @id @default(cuid())
+  user          User     @relation(fields: [userId], references: [id])
+  userId        String
+  audio         Audio    @relation(fields: [audioId], references: [id])
+  audioId       String
+  duration      Int      // 실제 재생 시간 (초)
+  completed     Boolean  @default(false)
+  moodBefore    Int?     // 명상 전 기분 (1-5)
+  moodAfter     Int?     // 명상 후 기분 (1-5)
+  notes         String?  // 자유 메모
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("meditation_histories")
+}
+
+// ============================================
+// 즐겨찾기 모델
+// ============================================
+
+model Favorite {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  audio     Audio    @relation(fields: [audioId], references: [id])
+  audioId   String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, audioId])
+  @@map("favorites")
 }
