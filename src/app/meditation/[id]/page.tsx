@@ -172,6 +172,8 @@ export default function MeditationPlayer({ params }: { params: { id: string } })
               </button>
             </div>
           </div>
+        )}
+
         {showBgSound && (
           <div className="bg-white rounded-2xl p-6 shadow-sm mb-6">
             <h3 className="font-semibold text-stone-800 mb-4">배경음 선택</h3>
@@ -204,5 +206,3 @@ export default function MeditationPlayer({ params }: { params: { id: string } })
     </div>
   )
 }
-
-        )}

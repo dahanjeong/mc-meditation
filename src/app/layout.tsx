@@ -1,13 +1,5 @@
 import type { Metadata } from 'next';
-import { Pretendard } from 'next/font/google';
 import './globals.css';
-
-const pretendard = Pretendard({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  display: 'swap',
-  variable: '--font-sans',
-});
 
 export const metadata: Metadata = {
   title: 'MC Meditation - 마음을챙기는 명상 앱',
@@ -21,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ko" className={pretendard.variable}>
+    <html lang="ko">
       <body className="min-h-screen bg-background text-foreground">{children}</body>
     </html>
   );

@@ -5,10 +5,21 @@ import { useAudioStore } from "@/stores/audio.store"
 interface TimerProps {
   showProgress?: boolean
   showControls?: boolean
+  time?: number
+  duration?: number
+  progress?: number
+  isPlaying?: boolean
+  onToggle?: () => void
 }
 
-export function Timer({ showProgress = true, showControls = true }: TimerProps) {
-  const { timeElapsed, duration, toggle } = useAudioStore()
+export function Timer({ showProgress = true, showControls = true, time: customTime, duration: customDuration, progress: customProgress, isPlaying: customIsPlaying, onToggle: customOnToggle }: TimerProps) {
+  const { timeElapsed, duration: storeDuration, toggle: storeToggle } = useAudioStore()
+  
+  const time = customTime ?? timeElapsed
+  const duration = customDuration ?? storeDuration
+  const progress = customProgress ?? (duration > 0 ? (time / duration) * 100 : 0)
+  const isPlaying = customIsPlaying ?? useAudioStore.getState().isPlaying
+  const onToggle = customOnToggle ?? storeToggle
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600)
@@ -21,13 +32,11 @@ export function Timer({ showProgress = true, showControls = true }: TimerProps) 
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`
   }
 
-  const progress = duration > 0 ? (timeElapsed / duration) * 100 : 0
-
   return (
     <div className="flex flex-col items-center gap-4">
       {/* 시간 표시 */}
       <div className="text-5xl font-light text-gray-800 tabular-nums">
-        {formatTime(timeElapsed)}
+        {formatTime(time)}
         {showProgress && duration > 0 && (
           <span className="text-lg text-gray-400 ml-2">
             / {formatTime(duration)}
@@ -50,11 +59,11 @@ export function Timer({ showProgress = true, showControls = true }: TimerProps) 
       {/* 재생/일시정지 버튼 */}
       {showControls && (
         <button
-          onClick={toggle}
+          onClick={onToggle}
           className="w-16 h-16 flex items-center justify-center rounded-full bg-primary-500 text-white hover:bg-primary-600 transition-colors"
-          aria-label={useAudioStore.getState().isPlaying ? "일시정지" : "재생"}
+          aria-label={isPlaying ? "일시정지" : "재생"}
         >
-          {useAudioStore.getState().isPlaying ? (
+          {isPlaying ? (
             <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
               <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
             </svg>

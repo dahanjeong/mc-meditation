@@ -17,7 +17,7 @@ export const authConfig = {
     }),
   ],
   callbacks: {
-    session: ({ session, user }) => ({
+    session: ({ session, user }: { session: any; user: any }) => ({
       ...session,
       user: {
         ...session.user,

@@ -9,10 +9,6 @@ const meditations = [
   { id: 6, title: '밤 명상', description: '하루를 마무리하는 명상', duration: 900, category: '가이드 명상', image: '🌙' },
 ]
 
-export async function GET() {
-  return NextResponse.json(meditations)
-}
-
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
