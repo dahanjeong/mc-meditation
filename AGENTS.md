@@ -37,9 +37,9 @@ type:
 
 **예시:**
 ```
-feat(auth): add google login support
-fix(player): fix audio playback issue on iOS
-docs: update README with installation guide
+feat(auth): 구글 로그인 기능 추가
+fix(player): iOS 오디오 재생 버그 수정
+docs: README에 설치 가이드 추가
 ```
 
 ### 2. 브랜치 전략
