@@ -2,7 +2,7 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
 
@@ -28,6 +28,7 @@ model User {
   accounts         Account[]
   favorites        Favorite[]
   histories        MeditationHistory[]
+  scripts          MeditationScript[]
 
   @@map("users")
 }
@@ -121,8 +122,27 @@ model Audio {
 
   histories    MeditationHistory[]
   favorites    Favorite[]
+  scripts      MeditationScript[]
 
   @@map("audios")
+}
+
+// ============================================
+// 명상 스크립트 모델 (TTS용)
+// ============================================
+
+model MeditationScript {
+  id          String   @id @default(cuid())
+  audio       Audio    @relation(fields: [audioId], references: [id])
+  audioId     String   @unique
+  user        User?    @relation(fields: [userId], references: [id])
+  userId      String?
+  voiceId     String   // ElevenLabs voice ID
+  script      Json     // [ { type: "intro", text: "..." }, ... ]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("meditation_scripts")
 }
 
 // ============================================
