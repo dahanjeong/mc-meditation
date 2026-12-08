@@ -1,19 +1,20 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { BottomNav } from '@/components/BottomNav/BottomNav'
 import { useAudioStore } from '@/stores/audio.store'
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer'
 
-export default function MeditationPlayer({ params }: { params: { id: string } }) {
+export default function MeditationPlayer({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = React.use(params)
   const router = useRouter()
   const { play, pause, toggle, isPlaying, volume, setVolume, playbackRate, setPlaybackRate, backgroundSound, setBackgroundSound, timeElapsed, duration, setTimeElapsed } = useAudioStore()
   const [showControls, setShowControls] = useState(false)
   const [showBgSound, setShowBgSound] = useState(false)
 
   const meditation = {
-    id: parseInt(params.id),
+    id: parseInt(resolvedParams.id),
     title: '아침 명상',
     description: '새로운 하루를 시작하는 마음챙김 명상',
     duration: 600,
