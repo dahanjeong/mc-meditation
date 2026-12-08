@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useAudioStore } from "@/stores/audio.store"
 
 interface AudioPlayerProps {
@@ -21,9 +21,17 @@ export function AudioPlayer({ audioUrl, onTimeUpdate, onEnded }: AudioPlayerProp
     pause,
     reset,
   } = useAudioStore()
+  const [hasError, setHasError] = useState(false)
 
   // 배경음 오디오
   const bgAudioRef = useRef<HTMLAudioElement | null>(null)
+  const hasAudio = audioUrl && audioUrl !== '/audio/sample.mp3'
+
+  // 오디오 에러 처리
+  const handleError = () => {
+    console.warn('오디오 로딩 실패:', audioUrl)
+    setHasError(true)
+  }
 
   useEffect(() => {
     if (audioRef.current) {
@@ -33,12 +41,31 @@ export function AudioPlayer({ audioUrl, onTimeUpdate, onEnded }: AudioPlayerProp
   }, [volume, playbackRate])
 
   useEffect(() => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.play().catch(console.error)
-      } else {
-        audioRef.current.pause()
+    const audio = audioRef.current
+    if (!audio) return
+
+    let isCancelled = false
+
+    const handlePlay = async () => {
+      if (isCancelled || !audio) return
+      try {
+        await audio.play()
+      } catch (error: any) {
+        // 자동 재생 차단 또는 중단된 경우 에러 무시
+        if (error.name !== 'AbortError' && error.name !== 'NotAllowedError') {
+          console.error('오디오 재생 오류:', error)
+        }
       }
+    }
+
+    if (isPlaying) {
+      handlePlay()
+    } else {
+      audio.pause()
+    }
+
+    return () => {
+      isCancelled = true
     }
   }, [isPlaying])
 
@@ -92,7 +119,19 @@ export function AudioPlayer({ audioUrl, onTimeUpdate, onEnded }: AudioPlayerProp
 
   return (
     <>
-      <audio ref={audioRef} src={audioUrl} preload="metadata" />
+      {!hasError && (
+        <audio
+          ref={audioRef}
+          src={hasAudio ? audioUrl : undefined}
+          preload="metadata"
+          onError={handleError}
+        />
+      )}
+      {hasError && (
+        <div className="p-4 text-center text-stone-500">
+          오디오 파일을 준비 중입니다.
+        </div>
+      )}
     </>
   )
 }

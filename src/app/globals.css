@@ -3,15 +3,29 @@
 @tailwind utilities;
 
 :root {
-  --background: #FAFAF7;
-  --foreground: #3D3D3D;
-  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --background: #F8F5F2;
+  --foreground: #2D3748;
+  --primary: #8B9E82;
+  --primary-light: #A8B8A0;
+  --secondary: #B8A9C9;
+  --accent: #E8C4A0;
+  --surface: #FAF8F5;
+  --neu-bg: #F0F4F8;
+  --neu-shadow-light: #FFFFFF;
+  --neu-shadow-dark: #D1D9E6;
+  --neu-accent: #B8A9C9;
+  --neu-mint: #B5EAD7;
+  --neu-peach: #FFD3B6;
+  --neu-lavender: #E6E6FA;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #1A1A2E;
     --foreground: #FAFAF7;
+    --neu-bg: #16213E;
+    --neu-shadow-light: #1F2B4D;
+    --neu-shadow-dark: #121A30;
   }
 }
 
@@ -19,6 +33,8 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 @layer base {
@@ -27,12 +43,10 @@ body {
   }
 }
 
-/* Safe area for mobile */
 .safe-area-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Hide scrollbar */
 ::-webkit-scrollbar {
   display: none;
 }
@@ -40,4 +54,240 @@ body {
 * {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ===== Mental Health App Neumorphic Design System ===== */
+
+/* Soft shadow cards */
+.neo-card {
+  background: var(--surface);
+  border-radius: 28px;
+  box-shadow: 10px 10px 20px var(--neu-shadow-dark),
+              -10px -10px 20px var(--neu-shadow-light);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.neo-card:hover {
+  box-shadow: 14px 14px 28px var(--neu-shadow-dark),
+              -14px -14px 28px var(--neu-shadow-light);
+  transform: translateY(-3px);
+}
+
+/* Inset cards */
+.neo-inset {
+  background: var(--surface);
+  border-radius: 24px;
+  box-shadow: inset 6px 6px 12px var(--neu-shadow-dark),
+              inset -6px -6px 12px var(--neu-shadow-light);
+}
+
+/* Buttons */
+.neo-btn {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 14px 28px;
+  font-weight: 600;
+  box-shadow: 6px 6px 12px var(--neu-shadow-dark),
+              -6px -6px 12px var(--neu-shadow-light);
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.neo-btn:active {
+  box-shadow: inset 4px 4px 8px var(--neu-shadow-dark),
+              inset -4px -4px 8px var(--neu-shadow-light);
+  transform: scale(0.98);
+}
+
+.neo-btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  box-shadow: 6px 6px 12px var(--neu-shadow-dark),
+              -6px -6px 12px var(--neu-shadow-light);
+}
+
+.neo-btn-primary:active {
+  box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.15),
+              inset -4px -4px 8px rgba(255, 255, 255, 0.1);
+}
+
+/* Floating animation */
+.neo-float {
+  animation: neoFloat 6s ease-in-out infinite;
+}
+
+@keyframes neoFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* Soft gradient backgrounds */
+.gradient-mint {
+  background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+}
+
+.gradient-lavender {
+  background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%);
+}
+
+.gradient-peach {
+  background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+}
+
+.gradient-sky {
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+}
+
+.gradient-sunset {
+  background: linear-gradient(135deg, #FFF8E1 0%, #FFCCBC 100%);
+}
+
+/* Mood indicator circles */
+.mood-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  box-shadow: 5px 5px 10px var(--neu-shadow-dark),
+              -5px -5px 10px var(--neu-shadow-light);
+  transition: all 0.3s ease;
+}
+
+.mood-circle:active {
+  box-shadow: inset 3px 3px 6px var(--neu-shadow-dark),
+              inset -3px -3px 6px var(--neu-shadow-light);
+}
+
+/* Progress bar */
+.neo-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 3px 3px 6px var(--neu-shadow-dark),
+              inset -3px -3px 6px var(--neu-shadow-light);
+  overflow: hidden;
+}
+
+.neo-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Tab navigation */
+.neo-tab {
+  padding: 12px 24px;
+  border-radius: 18px;
+  font-weight: 500;
+  color: var(--foreground);
+  opacity: 0.6;
+  transition: all 0.3s ease;
+}
+
+.neo-tab.active {
+  opacity: 1;
+  background: var(--surface);
+  box-shadow: 5px 5px 10px var(--neu-shadow-dark),
+              -5px -5px 10px var(--neu-shadow-light);
+  color: var(--primary);
+}
+
+/* Circular button */
+.neo-circle-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  box-shadow: 5px 5px 10px var(--neu-shadow-dark),
+              -5px -5px 10px var(--neu-shadow-light);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.neo-circle-btn:active {
+  box-shadow: inset 3px 3px 6px var(--neu-shadow-dark),
+              inset -3px -3px 6px var(--neu-shadow-light);
+}
+
+/* Soft shadows for small elements */
+.neo-shadow-sm {
+  box-shadow: 4px 4px 8px var(--neu-shadow-dark),
+              -4px -4px 8px var(--neu-shadow-light);
+}
+
+.neo-shadow-md {
+  box-shadow: 8px 8px 16px var(--neu-shadow-dark),
+              -8px -8px 16px var(--neu-shadow-light);
+}
+
+.neo-shadow-lg {
+  box-shadow: 12px 12px 24px var(--neu-shadow-dark),
+              -12px -12px 24px var(--neu-shadow-light);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.02);
+  }
+}
+
+.pulse-soft {
+  animation: pulse-soft 2.5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+.breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
